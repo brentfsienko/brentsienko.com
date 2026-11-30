@@ -15,25 +15,11 @@ type Card = {
   description: string;
   src: string;
   alt: string;
-  /** "contain" shows the whole picture; "top" fills the box from the top (for the resume page). */
-  fit: "contain" | "top";
   pixel?: boolean;
   bg: string;
 };
 
 const cards: Card[] = [
-  ...projects.map<Card>((p) => ({
-    key: p.slug,
-    href: p.liveUrl,
-    external: true,
-    title: p.name,
-    description: p.tagline,
-    src: p.logoSrc,
-    alt: `${p.name} logo`,
-    fit: "contain",
-    pixel: p.logoSrc.endsWith(".jpg"),
-    bg: "bg-paper",
-  })),
   {
     key: "gush",
     href: "https://gush.supply",
@@ -42,19 +28,19 @@ const cards: Card[] = [
     description: "Small batch clothing, designed and sewn by hand in Seattle.",
     src: "/gush-hearts.png",
     alt: "GÜSH hearts logo",
-    fit: "contain",
     bg: "bg-white",
   },
-  {
-    key: "work",
-    href: "/projects/work",
-    title: "resume",
-    description: "Resume, links, and ways to get in touch.",
-    src: "/art/resume-thumb.png",
-    alt: "first page of my resume",
-    fit: "top",
-    bg: "bg-white",
-  },
+  ...projects.map<Card>((p) => ({
+    key: p.slug,
+    href: p.liveUrl,
+    external: true,
+    title: p.name,
+    description: p.tagline,
+    src: p.logoSrc,
+    alt: `${p.name} logo`,
+    pixel: p.logoSrc.endsWith(".jpg"),
+    bg: "bg-paper",
+  })),
 ];
 
 export default function ProjectsPage() {
@@ -69,6 +55,9 @@ export default function ProjectsPage() {
           </a>
           .
         </p>
+        <Link href="/projects/work" className="btn mt-5 inline-block no-underline">
+          resume
+        </Link>
       </div>
 
       <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -82,27 +71,17 @@ export default function ProjectsPage() {
               <div
                 className={`relative aspect-[4/3] overflow-hidden border-b-2 border-ink ${c.bg}`}
               >
-                {c.fit === "top" ? (
+                <div className="absolute inset-3 sm:inset-5">
                   <Image
                     src={c.src}
                     alt={c.alt}
                     fill
-                    sizes="(min-width: 1024px) 240px, 50vw"
-                    className="object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]"
+                    sizes="(min-width: 1024px) 200px, 45vw"
+                    className={`rounded-lg object-contain transition-transform duration-200 group-hover:scale-105 ${
+                      c.pixel ? "pixel" : ""
+                    }`}
                   />
-                ) : (
-                  <div className="absolute inset-3 sm:inset-5">
-                    <Image
-                      src={c.src}
-                      alt={c.alt}
-                      fill
-                      sizes="(min-width: 1024px) 200px, 45vw"
-                      className={`rounded-lg object-contain transition-transform duration-200 group-hover:scale-105 ${
-                        c.pixel ? "pixel" : ""
-                      }`}
-                    />
-                  </div>
-                )}
+                </div>
               </div>
               <div className="p-3 sm:p-5">
                 <h2 className="text-base font-bold text-ink group-hover:underline sm:text-lg">
