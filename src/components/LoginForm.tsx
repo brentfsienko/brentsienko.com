@@ -1,30 +1,34 @@
 "use client";
 
 import { useActionState } from "react";
-import { loginAction, type ActionState } from "@/app/blog/actions";
+import { requestLoginLinkAction, type LoginLinkState } from "@/app/login/actions";
+import type { LoginDestination } from "@/lib/login-link";
 
-const initial: ActionState = {};
+const initial: LoginLinkState = {};
 
-export function LoginForm() {
-  const [state, formAction, pending] = useActionState(loginAction, initial);
+export function LoginForm({
+  to,
+  button = "email me a sign-in link",
+}: {
+  to: LoginDestination;
+  button?: string;
+}) {
+  const [state, formAction, pending] = useActionState(requestLoginLinkAction, initial);
+
+  if (state.sent) {
+    return (
+      <p className="text-sm text-ink-soft">
+        Sent. Check your email and open the link within 15 minutes.
+      </p>
+    );
+  }
 
   return (
-    <form action={formAction} className="mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-bold">write</h1>
-      <p className="text-sm text-ink-soft">Enter the admin password to post.</p>
-      <label className="block text-xs uppercase tracking-widest text-ink-faint">
-        password
-        <input
-          type="password"
-          name="password"
-          className="field mt-2"
-          autoComplete="current-password"
-          required
-        />
-      </label>
+    <form action={formAction} className="space-y-4">
+      <input type="hidden" name="to" value={to} />
       {state.error && <p className="text-sm text-flower">{state.error}</p>}
       <button type="submit" className="btn btn-solid" disabled={pending}>
-        {pending ? "…" : "unlock"}
+        {pending ? "…" : button}
       </button>
     </form>
   );

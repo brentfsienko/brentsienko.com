@@ -1,6 +1,6 @@
 # brentsienko.com
 
-Personal site — trees, bees, and a password-gated blog editor.
+Personal site — trees, bees, and a blog editor you sign in to by email link.
 
 **Live:** [https://brentsienko-com.vercel.app](https://brentsienko-com.vercel.app) · domain planned: [https://brentsienko.com](https://brentsienko.com)
 
@@ -9,7 +9,7 @@ Personal site — trees, bees, and a password-gated blog editor.
 - Next.js (App Router) + TypeScript + Tailwind CSS v4
 - JetBrains Mono
 - **Vercel Blob** for blog posts (private JSON blobs)
-- Shared-password admin at `/blog/write`
+- Admin at `/blog/write`: sign in with a link emailed to you (Resend)
 
 ## Local development
 
@@ -27,7 +27,9 @@ Open [http://localhost:3000](http://localhost:3000).
 2. Connect it to the project — Vercel sets `BLOB_READ_WRITE_TOKEN`.
 3. Pull env locally: `vercel env pull .env.local`
 4. Also set:
-   - `BLOG_ADMIN_PASSWORD` — unlocks `/blog/write`
+   - `ADMIN_EMAIL` — where sign-in links go
+   - `RESEND_API_KEY` — from resend.com (locally you can skip it: the link prints in the dev server log)
+   - `EMAIL_FROM` — optional, e.g. `brentsienko.com <login@brentsienko.com>` once the domain is verified in Resend
    - `BLOG_SESSION_SECRET` — e.g. `openssl rand -base64 32`
 
 Posts are stored as private blobs at `blog/posts/{slug}.json`. Photos are private blobs at `blog/images/…`, served at `/api/blog/photo/blog/images/…`, and land in the markdown as `![alt](/api/blog/photo/…)`.
@@ -55,6 +57,6 @@ Vercel → Project → Settings → Domains → add apex + `www`, then at your r
 | `/work` | Sudoku + Benchmark |
 | `/about` | Bio + resume PDF |
 | `/blog` | Published posts |
-| `/blog/write` | Password gate + editor |
+| `/blog/write` | Email sign-in + editor |
 
 Resume: [`public/BrentSienkoResume.pdf`](./public/BrentSienkoResume.pdf)

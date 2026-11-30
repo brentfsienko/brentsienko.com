@@ -39,16 +39,3 @@ export function verifySessionToken(token: string | undefined): boolean {
   if (!Number.isFinite(ts)) return false;
   return Date.now() - ts < MAX_AGE_SECONDS * 1000;
 }
-
-export function checkAdminPassword(password: string): boolean {
-  const expected = process.env.BLOG_ADMIN_PASSWORD;
-  if (!expected) return false;
-  const a = Buffer.from(password);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  try {
-    return timingSafeEqual(a, b);
-  } catch {
-    return false;
-  }
-}

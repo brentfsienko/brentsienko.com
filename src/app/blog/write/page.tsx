@@ -19,7 +19,11 @@ export default async function BlogWritePage() {
   if (!authed) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <LoginForm />
+        <div className="mx-auto max-w-sm space-y-4">
+          <h1 className="text-2xl font-bold">write</h1>
+          <p className="text-sm text-ink-soft">Sign in to post. The link comes by email.</p>
+          <LoginForm to="blog" />
+        </div>
       </div>
     );
   }

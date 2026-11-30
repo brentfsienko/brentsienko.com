@@ -4,13 +4,7 @@ import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import {
-  BLOG_COOKIE,
-  MAX_AGE_SECONDS,
-  checkAdminPassword,
-  createSessionToken,
-  isBlogAuthed,
-} from "@/lib/blog-auth";
+import { BLOG_COOKIE, isBlogAuthed } from "@/lib/blog-auth";
 import {
   deletePost,
   getPostById,
@@ -21,28 +15,6 @@ import {
 } from "@/lib/posts";
 
 export type ActionState = { error?: string; ok?: boolean };
-
-export async function loginAction(
-  _prev: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  if (!process.env.BLOG_ADMIN_PASSWORD || !process.env.BLOG_SESSION_SECRET) {
-    return { error: "Blog auth env vars are not configured." };
-  }
-  const password = String(formData.get("password") ?? "");
-  if (!checkAdminPassword(password)) {
-    return { error: "Wrong password." };
-  }
-  const jar = await cookies();
-  jar.set(BLOG_COOKIE, createSessionToken(), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: MAX_AGE_SECONDS,
-  });
-  redirect("/blog/write");
-}
 
 export async function logoutAction() {
   const jar = await cookies();

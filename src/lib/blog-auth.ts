@@ -7,7 +7,6 @@ import {
 export {
   BLOG_COOKIE,
   MAX_AGE_SECONDS,
-  checkAdminPassword,
   createSessionToken,
   verifySessionToken,
 } from "@/lib/blog-session";
