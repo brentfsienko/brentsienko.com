@@ -21,6 +21,21 @@ export type RadioData = {
  */
 export const radioHistory: RadioData[] = [
   {
+    monthLabel: "November 2026",
+    song: {
+      title: "Smile",
+      artist: "Do Nothing",
+      spotifyId: "16g5nqYNPOIyiXVFZ5BDks",
+      spotifyUrl: "https://open.spotify.com/track/16g5nqYNPOIyiXVFZ5BDks",
+    },
+    album: {
+      title: "Friend World",
+      artist: "Do Nothing",
+      spotifyId: "71idmm81PFLZP1RyVx75XE",
+      spotifyUrl: "https://open.spotify.com/album/71idmm81PFLZP1RyVx75XE",
+    },
+  },
+  {
     monthLabel: "October 2026",
     song: {
       title: "Erase / Rewind",
