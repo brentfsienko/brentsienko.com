@@ -7,9 +7,18 @@ import { PixelBloom, PixelRock } from "@/components/PixelArt";
 /** Clip region of /art/tree.svg (viewBox 262.5 × 262.5). */
 const TREE_BOX = { left: 19.13, top: 0, width: 193.13, height: 262 };
 
+const TREE_RATIO = TREE_BOX.width / TREE_BOX.height;
+/** Below this width the tree hangs half off the right edge. */
+const NARROW_PX = 640;
+/** Room kept between the tree and the words. */
+const TEXT_GAP_PX = 12;
+const MIN_TREE_PX = 96;
+
 type Layout = {
   bottom: number;
   treeH: number;
+  /** How far the tree is pushed past the right edge, in px. */
+  treeShift: number;
 };
 
 export function HomeGround() {
@@ -23,9 +32,33 @@ export function HomeGround() {
       const footerTop =
         footer?.getBoundingClientRect().top ?? window.innerHeight - 36;
       const gap = Math.max(0, footerTop - headerBottom);
+      const fullH = gap * 0.98;
+
+      // Keep the tree off the words: it either fits to the right of them
+      // or below them, whichever lets it be bigger (never bigger than before).
+      const vw = window.innerWidth;
+      const narrow = vw < NARROW_PX;
+      const visible = narrow ? 0.5 : 1;
+      const rightPad = Math.min(12, Math.max(4, vw * 0.012));
+      let textRight = 0;
+      let textBottom = 0;
+      document.querySelectorAll("#home-copy > *").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        textRight = Math.max(textRight, r.right);
+        textBottom = Math.max(textBottom, r.bottom);
+      });
+      const besideH =
+        (vw - rightPad - textRight - TEXT_GAP_PX) / (TREE_RATIO * visible);
+      const belowH = footerTop - textBottom - TEXT_GAP_PX;
+      const treeH = Math.min(
+        fullH,
+        Math.max(MIN_TREE_PX, besideH, belowH),
+      );
+
       setLayout({
         bottom: Math.max(0, window.innerHeight - footerTop),
-        treeH: gap * 0.98,
+        treeH,
+        treeShift: narrow ? (treeH * TREE_RATIO) / 2 : 0,
       });
     };
 
@@ -34,8 +67,10 @@ export function HomeGround() {
     const ro = new ResizeObserver(measure);
     const header = document.querySelector("header");
     const footer = document.querySelector("footer");
+    const copy = document.getElementById("home-copy");
     if (header) ro.observe(header);
     if (footer) ro.observe(footer);
+    if (copy) ro.observe(copy);
     return () => {
       window.removeEventListener("resize", measure);
       ro.disconnect();
@@ -44,7 +79,7 @@ export function HomeGround() {
 
   const bottom = layout?.bottom;
   const treeH = layout?.treeH;
-  const treeW = treeH != null ? treeH * (TREE_BOX.width / TREE_BOX.height) : undefined;
+  const treeW = treeH != null ? treeH * TREE_RATIO : undefined;
   const treeVars =
     treeH != null
       ? ({ ["--home-tree-h"]: `${treeH}px` } as CSSProperties)
@@ -57,6 +92,11 @@ export function HomeGround() {
         style={{
           right: "clamp(0.25rem, 1.2vw, 0.75rem)",
           bottom: bottom ?? "var(--site-footer-h)",
+          // Hidden until measured, so phones never flash the full-size tree.
+          visibility: layout ? "visible" : "hidden",
+          transform: layout?.treeShift
+            ? `translateX(${layout.treeShift}px)`
+            : undefined,
         }}
         aria-hidden
       >
