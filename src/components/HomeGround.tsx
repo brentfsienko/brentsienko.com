@@ -50,10 +50,22 @@ export function HomeGround() {
       const besideH =
         (vw - rightPad - textRight - TEXT_GAP_PX) / (TREE_RATIO * visible);
       const belowH = footerTop - textBottom - TEXT_GAP_PX;
-      const treeH = Math.min(
-        fullH,
-        Math.max(MIN_TREE_PX, besideH, belowH),
-      );
+      let treeH = Math.min(fullH, Math.max(MIN_TREE_PX, besideH, belowH));
+
+      // On phones, also keep the chair clear of the flowers: the chair sits a
+      // fixed distance left of the tree, so cap the tree's visible width.
+      if (narrow) {
+        const chair = document.getElementById("home-chair")?.getBoundingClientRect();
+        const tree = document.getElementById("home-tree")?.getBoundingClientRect();
+        const flowers = document
+          .querySelector(".home-flowers")
+          ?.getBoundingClientRect();
+        if (chair && tree && flowers) {
+          const chairToTree = tree.left - chair.left;
+          const room = vw - rightPad - chairToTree - flowers.right - TEXT_GAP_PX;
+          treeH = Math.min(treeH, Math.max(0, room) / (TREE_RATIO * visible));
+        }
+      }
 
       setLayout({
         bottom: Math.max(0, window.innerHeight - footerTop),
@@ -102,7 +114,7 @@ export function HomeGround() {
       >
         <div
           id="home-chair"
-          className="relative z-[1] -mr-2 shrink-0 sm:-mr-3"
+          className="relative z-[1] mr-2 shrink-0 sm:-mr-3"
         >
           <Image
             src="/art/pixel-chair.png"
