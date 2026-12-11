@@ -53,10 +53,13 @@ export function HomeGround() {
   return (
     <>
       <div
-        className="pointer-events-none fixed z-[1] flex items-end"
+        className="home-tree-group pointer-events-none fixed z-[1] flex items-end"
         style={{
           right: "clamp(0.25rem, 1.2vw, 0.75rem)",
           bottom: bottom ?? "var(--site-footer-h)",
+          ...(treeW != null
+            ? ({ ["--home-tree-w"]: `${treeW}px` } as CSSProperties)
+            : {}),
         }}
         aria-hidden
       >

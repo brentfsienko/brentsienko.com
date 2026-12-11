@@ -311,6 +311,13 @@ a:hover {
   overflow: hidden;
 }
 
+/* On phones the tree hangs half off the right edge so it doesn't cover the name. */
+@media (max-width: 639.98px) {
+  .home-tree-group {
+    transform: translateX(calc(var(--home-tree-w, 0px) / 2));
+  }
+}
+
 .home-tree img {
   height: calc(var(--home-tree-h) * 262.5 / 262);
   width: calc(var(--home-tree-h) * 262.5 / 262);
